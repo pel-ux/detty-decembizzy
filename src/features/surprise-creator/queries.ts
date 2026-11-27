@@ -1,12 +1,13 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/server";
+import type { PremiumThemeId } from "./themes";
 import type { RelationshipId, Surprise } from "./types";
 import type { VibeId } from "./vibes";
 
 const PUBLIC_ID_PATTERN = /^[A-Za-z0-9_-]{12}$/;
 
 const COLUMNS =
-  "public_id, recipient_name, relationship, vibe, sender_name, personal_detail, custom_message, generated_message, tier, regen_count, expires_at, manage_token_hash";
+  "public_id, recipient_name, relationship, vibe, sender_name, personal_detail, custom_message, generated_message, tier, regen_count, theme, locked_until, expires_at, manage_token_hash";
 
 type Row = {
   public_id: string;
@@ -19,6 +20,8 @@ type Row = {
   generated_message: string;
   tier: "free" | "premium";
   regen_count: number;
+  theme: PremiumThemeId;
+  locked_until: string | null;
   expires_at: string | null;
   manage_token_hash: string;
 };
@@ -55,6 +58,8 @@ export async function getSurpriseByPublicId(publicId: string): Promise<SurpriseL
       generatedMessage: data.generated_message,
       tier: data.tier,
       regenCount: data.regen_count,
+      theme: data.theme,
+      lockedUntil: data.locked_until,
     },
   };
 }

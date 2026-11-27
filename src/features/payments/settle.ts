@@ -65,25 +65,48 @@ export async function verifyAndSettle(reference: string, eventId?: string): Prom
 }
 
 /** Read-only status from OUR database, for the success page. */
-export async function getPaymentSummary(
-  reference: string,
-): Promise<{ status: PaymentStatus; publicId: string } | null> {
+export async function getPaymentSummary(reference: string): Promise<{
+  status: PaymentStatus;
+  target: "surprise" | "group";
+  publicId: string;
+  productCode: string;
+} | null> {
   if (!PAYMENT_REFERENCE_PATTERN.test(reference)) return null;
   const supabase = createAdminClient();
 
   const { data: payment } = await supabase
     .from("payments")
-    .select("status, surprise_id")
+    .select("status, surprise_id, group_id, product_code")
     .eq("paystack_reference", reference)
-    .maybeSingle<{ status: PaymentStatus; surprise_id: string }>();
+    .maybeSingle<{
+      status: PaymentStatus;
+      surprise_id: string | null;
+      group_id: string | null;
+      product_code: string;
+    }>();
   if (!payment) return null;
 
-  const { data: surprise } = await supabase
-    .from("surprises")
-    .select("public_id")
-    .eq("id", payment.surprise_id)
-    .maybeSingle<{ public_id: string }>();
-  if (!surprise) return null;
+  if (payment.group_id) {
+    const { data: group } = await supabase
+      .from("santa_groups")
+      .select("public_id")
+      .eq("id", payment.group_id)
+      .maybeSingle<{ public_id: string }>();
+    return group
+      ? { status: payment.status, target: "group", publicId: group.public_id, productCode: payment.product_code }
+      : null;
+  }
 
-  return { status: payment.status, publicId: surprise.public_id };
+  if (payment.surprise_id) {
+    const { data: surprise } = await supabase
+      .from("surprises")
+      .select("public_id")
+      .eq("id", payment.surprise_id)
+      .maybeSingle<{ public_id: string }>();
+    return surprise
+      ? { status: payment.status, target: "surprise", publicId: surprise.public_id, productCode: payment.product_code }
+      : null;
+  }
+
+  return null;
 }

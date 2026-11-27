@@ -17,6 +17,14 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
   if (!(await isOwner(id, lookup.manageTokenHash))) redirect(`/surprise/${id}`);
 
   const s = lookup.surprise;
+  const lockedLabel = s.lockedUntil
+    ? new Date(s.lockedUntil).toLocaleString("en-NG", {
+        timeZone: "Africa/Lagos",
+        dateStyle: "long",
+        timeStyle: "short",
+      })
+    : null;
+
   return (
     <Container className="max-w-md py-10">
       <h1 className="text-2xl font-extrabold text-pine">Your preview</h1>
@@ -26,12 +34,14 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
       <PreviewPanel
         publicId={s.publicId}
         remainingRegens={Math.max(0, REGEN_LIMITS[s.tier] - s.regenCount)}
+        lockedLabel={lockedLabel}
         recipientName={s.recipientName}
         message={s.generatedMessage}
         vibe={s.vibe}
         senderName={s.senderName}
         customMessage={s.customMessage}
         premium={s.tier === "premium"}
+        theme={s.theme}
       />
     </Container>
   );

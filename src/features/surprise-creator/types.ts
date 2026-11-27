@@ -1,3 +1,4 @@
+import type { PremiumThemeId } from "./themes";
 import type { VibeId } from "./vibes";
 
 export const RELATIONSHIPS = [
@@ -22,4 +23,6 @@ export type Surprise = {
   generatedMessage: string;
   tier: "free" | "premium";
   regenCount: number;
+  theme: PremiumThemeId;
+  lockedUntil: string | null;
 };

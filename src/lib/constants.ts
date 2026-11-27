@@ -11,14 +11,15 @@ export const ROUTES = {
   home: "/",
   create: "/create",
   wishlistNew: "/wishlist/new",
+  secretSantaNew: "/secret-santa/new",
   privacy: "/privacy",
   terms: "/terms",
 } as const;
 
 export const NAV_LINKS = [
   { href: "#how-it-works", label: "How it works" },
-  { href: "#styles", label: "Styles" },
-  { href: "#pricing", label: "Free vs Premium" },
+  { href: "/secret-santa/new", label: "Secret Santa" },
   { href: "/wishlist/new", label: "Secret Wishlist" },
+  { href: "#pricing", label: "Free vs Premium" },
   { href: "#faq", label: "FAQ" },
 ] as const;

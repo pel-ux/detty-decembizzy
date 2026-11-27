@@ -6,6 +6,7 @@ import { isOwner } from "@/features/surprise-creator/ownership";
 import { CURRENCY, PRODUCTS } from "@/features/payments/pricing";
 import { initializeCheckoutSchema } from "@/features/payments/schemas";
 import { generatePaymentReference, initializeTransaction } from "@/features/payments/paystack";
+import { applyPromo, lookupPromo, promoProblem } from "@/features/promos/promos";
 
 export async function POST(req: Request) {
   if (!rateLimit(`pay:${clientIp(req)}`, 5, 60_000)) {
@@ -23,9 +24,9 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
   }
-  const { publicId, productCode, email } = parsed.data;
+  const { publicId, productCode, email, promoCode } = parsed.data;
 
-  // The amount ALWAYS comes from the server-side pricing file, never the browser.
+  // The price ALWAYS comes from the server-side pricing file, never the browser.
   const product = PRODUCTS[productCode];
   if (!product.available) {
     return NextResponse.json({ error: "That option isn't available yet." }, { status: 400 });
@@ -38,8 +39,33 @@ export async function POST(req: Request) {
   if (!(await isOwner(publicId, lookup.manageTokenHash))) {
     return NextResponse.json({ error: "Not allowed." }, { status: 403 });
   }
-  if (lookup.surprise.tier === "premium") {
+
+  const s = lookup.surprise;
+  if (productCode === "premium_surprise" && s.tier === "premium") {
     return NextResponse.json({ error: "This surprise is already Premium." }, { status: 409 });
+  }
+  if (productCode === "christmas_lock" && s.lockedUntil) {
+    return NextResponse.json({ error: "This surprise is already locked until Christmas." }, { status: 409 });
+  }
+
+  const unlockAt = "unlockAtIso" in product ? product.unlockAtIso : null;
+  if (unlockAt && new Date(unlockAt).getTime() <= Date.now()) {
+    return NextResponse.json({ error: "That date has passed." }, { status: 409 });
+  }
+
+  // Promo codes: Premium only. The final price is worked out HERE, from the database.
+  let amountKobo: number = product.amountKobo;
+  let promoId: string | null = null;
+  if (promoCode) {
+    if (productCode !== "premium_surprise") {
+      return NextResponse.json({ error: "Codes only work on Premium." }, { status: 400 });
+    }
+    const promo = await lookupPromo(promoCode);
+    if (!promo || promoProblem(promo)) {
+      return NextResponse.json({ error: "That code isn't valid or has expired." }, { status: 400 });
+    }
+    amountKobo = applyPromo(product.amountKobo, promo).finalKobo;
+    promoId = promo.id;
   }
 
   const supabase = createAdminClient();
@@ -54,20 +80,36 @@ export async function POST(req: Request) {
   const { error: insertError } = await supabase.from("payments").insert({
     surprise_id: row.id,
     paystack_reference: reference,
-    amount: product.amountKobo,
+    amount: amountKobo,
     currency: CURRENCY,
     product_code: product.code,
+    promo_code_id: promoId,
+    unlock_at: unlockAt,
   });
   if (insertError) {
     console.error("payment insert failed", insertError.code);
     return NextResponse.json({ error: "Couldn't start payment. Please try again." }, { status: 500 });
   }
 
+  // 100% code: nothing to charge. Settle it server-side through the same function.
+  if (amountKobo === 0) {
+    const { error: settleError } = await supabase.rpc("mark_payment_successful", {
+      p_reference: reference,
+      p_event_id: null,
+    });
+    if (settleError) {
+      console.error("free settle failed", settleError.code);
+      await supabase.from("payments").update({ status: "failed" }).eq("paystack_reference", reference);
+      return NextResponse.json({ error: "Couldn't apply that code. Please try again." }, { status: 500 });
+    }
+    return NextResponse.json({ free: true, reference });
+  }
+
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? new URL(req.url).origin;
   try {
     const tx = await initializeTransaction({
       email,
-      amountKobo: product.amountKobo,
+      amountKobo,
       reference,
       callbackUrl: `${siteUrl}/payment/callback`,
     });

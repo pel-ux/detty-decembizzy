@@ -2,8 +2,9 @@ import { z } from "zod";
 
 export const initializeCheckoutSchema = z.object({
   publicId: z.string().regex(/^[A-Za-z0-9_-]{12}$/),
-  productCode: z.enum(["premium_surprise", "premium_bundle"]),
+  productCode: z.enum(["premium_surprise", "christmas_lock"]),
   email: z.string().trim().toLowerCase().email().max(254),
+  promoCode: z.string().trim().max(24).optional(),
 });
 
 export const paystackInitSchema = z.object({

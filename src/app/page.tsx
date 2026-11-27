@@ -1,5 +1,6 @@
 import { Hero } from "@/components/landing/hero";
 import { HowItWorks } from "@/components/landing/how-it-works";
+import { SecretSantaPromo } from "@/components/landing/secret-santa-promo";
 import { WishlistPromo } from "@/components/landing/wishlist-promo";
 import { VibesSection } from "@/components/landing/vibes-section";
 import { PricingSection } from "@/components/landing/pricing-section";
@@ -11,6 +12,7 @@ export default function HomePage() {
     <>
       <Hero />
       <HowItWorks />
+      <SecretSantaPromo />
       <WishlistPromo />
       <VibesSection />
       <PricingSection />

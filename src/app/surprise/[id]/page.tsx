@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/container";
 import { ButtonLink } from "@/components/ui/button";
+import { LockedScreen } from "@/components/surprise/locked-screen";
 import { Reveal } from "@/components/surprise/reveal";
 import { getSurpriseByPublicId } from "@/features/surprise-creator/queries";
 import { ROUTES } from "@/lib/constants";
@@ -33,6 +34,17 @@ export default async function SurprisePage({ params }: { params: Promise<{ id: s
   }
 
   const s = lookup.surprise;
+
+  // Locked: the message is NOT sent to the browser at all until the time has passed.
+  if (s.lockedUntil && new Date(s.lockedUntil).getTime() > Date.now()) {
+    const unlockLabel = new Date(s.lockedUntil).toLocaleString("en-NG", {
+      timeZone: "Africa/Lagos",
+      dateStyle: "long",
+      timeStyle: "short",
+    });
+    return <LockedScreen recipientName={s.recipientName} unlockAt={s.lockedUntil} unlockLabel={unlockLabel} />;
+  }
+
   return (
     <Reveal
       recipientName={s.recipientName}
@@ -41,6 +53,7 @@ export default async function SurprisePage({ params }: { params: Promise<{ id: s
       senderName={s.senderName}
       customMessage={s.customMessage}
       premium={s.tier === "premium"}
+      theme={s.theme}
     />
   );
 }

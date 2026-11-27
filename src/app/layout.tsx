@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { BRAND } from "@/lib/constants";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { RefCapture } from "@/components/layout/ref-capture";
 import { SantaGuide } from "@/components/mascot/santa-guide";
 import "./globals.css";
 
@@ -46,6 +48,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main className="flex-1">{children}</main>
         <SiteFooter />
         <SantaGuide />
+        <RefCapture />
+        <Analytics />
       </body>
     </html>
   );

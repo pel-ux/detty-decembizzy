@@ -15,27 +15,36 @@ export default async function PaymentSuccessPage({
   const summary = reference ? await getPaymentSummary(reference) : null;
   if (!summary) notFound();
 
-  const back = `/preview/${summary.publicId}`;
+  const isGroup = summary.target === "group";
+  const isLock = summary.productCode === "christmas_lock";
+  const back = isGroup ? `/secret-santa/${summary.publicId}` : `/preview/${summary.publicId}`;
+  const backLabel = isGroup ? "Back to my Secret Santa" : "Back to my surprise";
+  const thing = isGroup ? "group" : "surprise";
+
+  const successTitle = isGroup
+    ? "Secret Santa Pack unlocked ✦"
+    : isLock
+      ? "Locked until Christmas ✦"
+      : "Premium unlocked ✦";
+  const successText = isGroup
+    ? "Your group can now have up to 30 people."
+    : isLock
+      ? "Your link now shows a countdown and opens on Christmas morning."
+      : "Pick a theme on your preview page. Your reveal now has confetti, and you get more variations.";
+
   const copy = {
-    successful: {
-      title: "Premium unlocked ✦",
-      text: "Your surprise now has the gold card, the confetti reveal and more variations.",
-      cta: "Back to my surprise",
-    },
+    successful: { title: successTitle, text: successText },
     pending: {
       title: "Still confirming your payment",
-      text: "This can take a minute. Refresh shortly. If you were charged, Premium will unlock automatically.",
-      cta: "Back to my surprise",
+      text: "This can take a minute. Refresh shortly. If you were charged, it will unlock automatically.",
     },
     failed: {
       title: "Payment didn't go through",
-      text: "You haven't been charged for this attempt, and your surprise is safe. You can try again.",
-      cta: "Back to my surprise",
+      text: `You haven't been charged for this attempt, and your ${thing} is safe. You can try again.`,
     },
     abandoned: {
       title: "Payment was cancelled",
-      text: "No problem. Your surprise is safe and you can upgrade any time.",
-      cta: "Back to my surprise",
+      text: `No problem. Your ${thing} is safe and you can upgrade any time.`,
     },
   }[summary.status];
 
@@ -44,9 +53,13 @@ export default async function PaymentSuccessPage({
       <h1 className="text-3xl font-extrabold text-pine">{copy.title}</h1>
       <p className="mt-3 text-ink/75">{copy.text}</p>
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-        <ButtonLink href={back}>{copy.cta}</ButtonLink>
+        <ButtonLink href={back}>{backLabel}</ButtonLink>
         {summary.status === "pending" && (
-          <ButtonLink href={`/payment/success?reference=${encodeURIComponent(reference ?? "")}`} variant="ghost" className="border-2 border-pine/30">
+          <ButtonLink
+            href={`/payment/success?reference=${encodeURIComponent(reference ?? "")}`}
+            variant="ghost"
+            className="border-2 border-pine/30"
+          >
             Refresh status
           </ButtonLink>
         )}
