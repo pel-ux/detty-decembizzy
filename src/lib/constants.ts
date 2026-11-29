@@ -18,8 +18,7 @@ export const ROUTES = {
 
 export const NAV_LINKS = [
   { href: "#how-it-works", label: "How it works" },
-  { href: "/secret-santa/new", label: "Secret Santa" },
-  { href: "/wishlist/new", label: "Secret Wishlist" },
+  { href: "#styles", label: "Styles" },
   { href: "#pricing", label: "Free vs Premium" },
   { href: "#faq", label: "FAQ" },
 ] as const;

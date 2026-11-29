@@ -118,7 +118,7 @@ export function PreviewPanel({
             </div>
           </div>
         ) : (
-          <CheckoutForm publicId={publicId} productCode="premium_surprise" />
+          null
         )}
 
         {lockedLabel ? (
