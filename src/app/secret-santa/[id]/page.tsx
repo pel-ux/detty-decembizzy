@@ -9,6 +9,7 @@ import { SANTA_LIMITS, formatNaira } from "@/features/payments/pricing";
 import { getGroupByPublicId } from "@/features/secret-santa/queries";
 import { findMember } from "@/features/secret-santa/membership";
 import { isOwner } from "@/features/surprise-creator/ownership";
+import { AccountBanner } from "@/components/account/account-banner";
 import { ROUTES } from "@/lib/constants";
 
 export const metadata: Metadata = {
@@ -58,6 +59,7 @@ export default async function SecretSantaPage({ params }: { params: Promise<{ id
         {group.note && <p className="mt-1 text-ink/70">{group.note}</p>}
       </div>
 
+{organizer && <AccountBanner kind="group" publicId={group.publicId} />}
       {organizer && (
         <SantaOrganizerPanel
           publicId={group.publicId}

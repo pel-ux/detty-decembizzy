@@ -5,6 +5,7 @@ import { PreviewPanel } from "@/components/surprise/preview-panel";
 import { getSurpriseByPublicId } from "@/features/surprise-creator/queries";
 import { isOwner } from "@/features/surprise-creator/ownership";
 import { REGEN_LIMITS } from "@/features/payments/pricing";
+import { AccountBanner } from "@/components/account/account-banner";
 
 export const metadata: Metadata = { title: "Preview your surprise", robots: { index: false } };
 
@@ -31,6 +32,8 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
       <p className="mt-1 mb-6 text-sm text-ink/70">
         Only you see these controls. People with your link get the reveal experience.
       </p>
+
+      <AccountBanner kind="surprise" publicId={s.publicId} />
       <PreviewPanel
         publicId={s.publicId}
         remainingRegens={Math.max(0, REGEN_LIMITS[s.tier] - s.regenCount)}

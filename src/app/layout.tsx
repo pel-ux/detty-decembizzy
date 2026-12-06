@@ -5,6 +5,7 @@ import { BRAND } from "@/lib/constants";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { RefCapture } from "@/components/layout/ref-capture";
+import { InstallPrompt } from "@/components/layout/install-prompt";
 import { SantaGuide } from "@/components/mascot/santa-guide";
 import "./globals.css";
 
@@ -26,6 +27,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: `${BRAND.name} | ${BRAND.tagline}`, template: `%s | ${BRAND.name}` },
   description: BRAND.description,
+  appleWebApp: { capable: true, title: "Decembizzy", statusBarStyle: "default" },
   openGraph: {
     type: "website",
     siteName: BRAND.name,
@@ -48,6 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main className="flex-1">{children}</main>
         <SiteFooter />
         <SantaGuide />
+        <InstallPrompt />
         <RefCapture />
         <Analytics />
       </body>

@@ -8,6 +8,7 @@ import { isOwner } from "@/features/surprise-creator/ownership";
 import { getWishlistByPublicId } from "@/features/wishlists/queries";
 import { MAX_ITEMS_PER_WISHLIST } from "@/features/wishlists/schemas";
 import { ROUTES } from "@/lib/constants";
+import { AccountBanner } from "@/components/account/account-banner";
 
 export const metadata: Metadata = {
   title: "Secret Wishlist",
@@ -49,6 +50,8 @@ export default async function WishlistPage({ params }: { params: Promise<{ id: s
       <Container className="max-w-xl py-10">
         <p className="font-semibold text-santa">🎅🏾 Your secret wishlist</p>
         <h1 className="mb-6 mt-1 text-3xl font-extrabold text-pine">{wishlist.title}</h1>
+
+        <AccountBanner kind="wishlist" publicId={wishlist.publicId} />
         <OwnerPanel
           publicId={wishlist.publicId}
           title={wishlist.title}
