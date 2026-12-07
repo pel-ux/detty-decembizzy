@@ -6,6 +6,7 @@ import { Menu, X, Gift } from "lucide-react";
 import { BRAND, NAV_LINKS, ROUTES } from "@/lib/constants";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { AuthNav } from "@/components/account/auth-nav";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
@@ -18,29 +19,33 @@ export function SiteHeader() {
           {BRAND.name}
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
+        <nav aria-label="Main" className="hidden items-center gap-6 md:flex">
           {NAV_LINKS.map((link) => (
             <a key={link.href} href={link.href} className="text-sm font-semibold text-ink/80 hover:text-santa">
               {link.label}
             </a>
           ))}
+          <AuthNav />
           <ButtonLink href={ROUTES.create} className="px-5 py-2 text-sm">
             Create a Surprise
           </ButtonLink>
         </nav>
 
-        <button
-          type="button"
-          className="rounded-md p-2 text-pine md:hidden"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          aria-label={open ? "Close menu" : "Open menu"}
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <X aria-hidden /> : <Menu aria-hidden />}
-        </button>
+        <div className="flex items-center gap-1 md:hidden">
+          <AuthNav compact />
+          <button
+            type="button"
+            className="rounded-md p-2 text-pine"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X aria-hidden /> : <Menu aria-hidden />}
+          </button>
+        </div>
       </Container>
-<div aria-hidden="true" className="christmas-lights" />
+
       {open && (
         <nav id="mobile-menu" aria-label="Mobile" className="border-t border-pine/10 bg-cream md:hidden">
           <Container className="flex flex-col gap-1 py-4">

@@ -21,5 +21,4 @@ export const NAV_LINKS = [
   { href: "#styles", label: "Styles" },
   { href: "#pricing", label: "Free vs Premium" },
   { href: "#faq", label: "FAQ" },
-  { href: "/account", label: "My stuff" },
 ] as const;

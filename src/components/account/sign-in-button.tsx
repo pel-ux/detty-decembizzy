@@ -8,9 +8,11 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 export function SignInButton({
   next = "/account",
   label = "Continue with Google",
+  compact = false,
 }: {
   next?: string;
   label?: string;
+  compact?: boolean;
 }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -36,12 +38,19 @@ export function SignInButton({
 
   return (
     <div>
-      <Button onClick={signIn} disabled={pending}>
-        {pending ? <Loader2 aria-hidden className="h-5 w-5 animate-spin" /> : <LogIn aria-hidden className="h-5 w-5" />}
+      <Button onClick={signIn} disabled={pending} className={compact ? "px-4 py-2 text-sm" : undefined}>
+        {pending ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : <LogIn aria-hidden className="h-4 w-4" />}
         {label}
       </Button>
       {error && (
-        <p role="alert" className="mt-2 text-sm font-semibold text-santa-dark">
+        <p
+          role="alert"
+          className={
+            compact
+              ? "absolute right-4 top-full mt-2 w-56 rounded-xl bg-white p-3 text-xs font-semibold text-santa-dark shadow-lg"
+              : "mt-2 text-sm font-semibold text-santa-dark"
+          }
+        >
           {error}
         </p>
       )}
