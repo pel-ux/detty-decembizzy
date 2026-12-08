@@ -43,8 +43,7 @@ export function AuthNav({ compact = false }: { compact?: boolean }) {
 
   if (!CONFIGURED) return null;
   if (state.status === "loading") return <span aria-hidden="true" className="inline-block h-9 w-20" />;
-  if (state.status === "out") return <SignInButton next={pathname} label="Sign in" compact />;
-
+  if (state.status === "out") return <SignInButton next="/account" label="Sign in" compact />
   return (
     <Link
       href="/account"
