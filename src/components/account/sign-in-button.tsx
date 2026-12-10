@@ -9,33 +9,18 @@ import { ensureGoogleIdentity, onGoogleError } from "@/lib/google-identity";
 
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
-type Props = { next?: string; label?: string; compact?: boolean };
+type Props = { next?: string; label?: string };
 
-function ErrorText({ message, compact }: { message: string; compact: boolean }) {
+function ErrorText({ message }: { message: string }) {
   return (
-    <p
-      role="alert"
-      className={
-        compact
-          ? "absolute right-0 top-full z-10 mt-2 w-56 rounded-xl bg-white p-3 text-xs font-semibold text-santa-dark shadow-lg"
-          : "mt-2 text-sm font-semibold text-santa-dark"
-      }
-    >
+    <p role="alert" className="mt-3 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-santa-dark">
       {message}
     </p>
   );
 }
 
-/** The older redirect flow. Works everywhere, but Google's page shows the Supabase address. */
-async function startRedirectSignIn(next: string) {
-  const supabase = createSupabaseBrowserClient();
-  return supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
-  });
-}
-
-function RedirectButton({ next, label, compact }: Required<Props>) {
+/** Fallback only (used when NEXT_PUBLIC_GOOGLE_CLIENT_ID is missing). Google's page shows the Supabase address. */
+function RedirectButton({ next, label }: Required<Props>) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,7 +28,11 @@ function RedirectButton({ next, label, compact }: Required<Props>) {
     setPending(true);
     setError(null);
     try {
-      const { error: signInError } = await startRedirectSignIn(next);
+      const supabase = createSupabaseBrowserClient();
+      const { error: signInError } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
+      });
       if (signInError) {
         setError("Sign-in isn't available right now. Please try again later.");
         setPending(false);
@@ -55,18 +44,18 @@ function RedirectButton({ next, label, compact }: Required<Props>) {
   }
 
   return (
-    <div className="relative">
-      <Button onClick={signIn} disabled={pending} className={compact ? "px-4 py-2 text-sm" : undefined}>
+    <div className="flex flex-col items-center">
+      <Button variant="gold" onClick={signIn} disabled={pending}>
         {pending ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : <LogIn aria-hidden className="h-4 w-4" />}
         {label}
       </Button>
-      {error && <ErrorText message={error} compact={compact} />}
+      {error && <ErrorText message={error} />}
     </div>
   );
 }
 
-/** Google's own button: no Supabase address in the popup. */
-function GoogleButton({ clientId, next, compact }: { clientId: string; next: string; compact: boolean }) {
+/** Google's own button: sign-in happens on your site, with no Supabase address anywhere. */
+function GoogleButton({ clientId }: { clientId: string }) {
   const holder = useRef<HTMLDivElement>(null);
   const [scriptReady, setScriptReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -79,14 +68,15 @@ function GoogleButton({ clientId, next, compact }: { clientId: string; next: str
     ensureGoogleIdentity(clientId)
       .then((api) => {
         if (cancelled || !holder.current) return;
-        holder.current.innerHTML = ""; // never stack two buttons (React strict mode runs this twice in dev)
+        holder.current.innerHTML = ""; // never stack two buttons
         api.renderButton(holder.current, {
           type: "standard",
           theme: "outline",
-          size: compact ? "medium" : "large",
+          size: "large",
           shape: "pill",
-          text: compact ? "signin" : "signin_with",
+          text: "continue_with",
           logo_alignment: "left",
+          width: 240,
         });
       })
       .catch(() => {
@@ -95,31 +85,22 @@ function GoogleButton({ clientId, next, compact }: { clientId: string; next: str
     return () => {
       cancelled = true;
     };
-  }, [scriptReady, clientId, compact]);
+  }, [scriptReady, clientId]);
 
   return (
-    <div className="relative">
+    <div className="flex flex-col items-center">
       <Script
         src="https://accounts.google.com/gsi/client"
         strategy="afterInteractive"
         onReady={() => setScriptReady(true)}
       />
-      <div ref={holder} className="min-h-[32px]" />
-      {error && <ErrorText message={error} compact={compact} />}
-      {!compact && (
-        <button
-          type="button"
-          onClick={() => void startRedirectSignIn(next)}
-          className="mt-3 text-sm text-ink/60 underline"
-        >
-          Trouble signing in? Try another way
-        </button>
-      )}
+      <div ref={holder} className="min-h-[44px]" />
+      {error && <ErrorText message={error} />}
     </div>
   );
 }
 
-export function SignInButton({ next = "/account", label = "Continue with Google", compact = false }: Props) {
-  if (GOOGLE_CLIENT_ID) return <GoogleButton clientId={GOOGLE_CLIENT_ID} next={next} compact={compact} />;
-  return <RedirectButton next={next} label={label} compact={compact} />;
+export function SignInButton({ next = "/account", label = "Continue with Google" }: Props) {
+  if (GOOGLE_CLIENT_ID) return <GoogleButton clientId={GOOGLE_CLIENT_ID} />;
+  return <RedirectButton next={next} label={label} />;
 }

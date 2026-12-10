@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getCurrentUser, isAuthConfigured } from "@/lib/supabase/auth-server";
 import { getOwnerInfo, pathFor, type AccountKind } from "@/features/account/queries";
 import { ClaimButton } from "./claim-button";
-import { SignInButton } from "./sign-in-button";
+import { SignInCard } from "./sign-in-card";
 
 /** Shown to the creator on their own preview, wishlist or Secret Santa page. */
 export async function AccountBanner({ kind, publicId }: { kind: AccountKind; publicId: string }) {
@@ -11,14 +11,13 @@ export async function AccountBanner({ kind, publicId }: { kind: AccountKind; pub
   const user = await getCurrentUser();
   if (!user) {
     return (
-      <div className="mb-6 rounded-2xl bg-cream-deep p-4">
-        <p className="text-sm font-semibold text-pine">Sign in to keep track of this and your purchases.</p>
-        <p className="mt-1 text-sm text-ink/70">
-          Optional. You&apos;ll find it later under &ldquo;My stuff&rdquo; on any phone.
-        </p>
-        <div className="mt-3">
-          <SignInButton next={pathFor(kind, publicId)} label="Sign in with Google" />
-        </div>
+      <div className="mb-6">
+        <SignInCard
+          next={pathFor(kind, publicId)}
+          heading="Keep track of this"
+          intro="Sign in to save it to your account and find it again on any phone."
+          showPerks={false}
+        />
       </div>
     );
   }

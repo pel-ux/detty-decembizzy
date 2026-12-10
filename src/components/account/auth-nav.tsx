@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { LogIn } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
-import { SignInButton } from "./sign-in-button";
 
 const CONFIGURED = Boolean(
   process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
@@ -22,7 +21,6 @@ function toState(session: Session | null): AuthState {
 
 /** Header sign-in. Display only: the server still checks the real session for anything that matters. */
 export function AuthNav({ compact = false }: { compact?: boolean }) {
-  const pathname = usePathname();
   const [state, setState] = useState<AuthState>({ status: "loading" });
 
   useEffect(() => {
@@ -43,14 +41,27 @@ export function AuthNav({ compact = false }: { compact?: boolean }) {
 
   if (!CONFIGURED) return null;
   if (state.status === "loading") return <span aria-hidden="true" className="inline-block h-9 w-20" />;
-  if (state.status === "out") return <SignInButton next="/account" label="Sign in" compact />
+
+  if (state.status === "out") {
+    return (
+      <Link
+        href="/account"
+        className="inline-flex items-center gap-1.5 rounded-full border-2 border-pine/30 px-4 py-1.5 text-sm font-bold text-pine transition-colors hover:border-pine hover:bg-pine hover:text-cream"
+      >
+        <LogIn aria-hidden className="h-4 w-4" /> Sign in
+      </Link>
+    );
+  }
+
   return (
     <Link
       href="/account"
       aria-label="My stuff"
-      className="inline-flex items-center gap-2 rounded-full bg-pine py-1.5 pl-1.5 pr-1.5 text-sm font-semibold text-cream hover:bg-pine-dark md:pr-4"
+      className={`inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-pine to-pine-dark p-1 text-sm font-semibold text-cream ring-2 ring-gold/70 transition hover:brightness-110 ${
+        compact ? "" : "pr-4"
+      }`}
     >
-      <span className="grid h-7 w-7 place-items-center rounded-full bg-gold text-ink">{state.initial}</span>
+      <span className="grid h-7 w-7 place-items-center rounded-full bg-gold font-bold text-ink">{state.initial}</span>
       {!compact && <span>My stuff</span>}
     </Link>
   );
