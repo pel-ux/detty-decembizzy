@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TREE_THEME_IDS } from "./constants";
 
 export const MAX_ITEMS_PER_WISHLIST = 20;
 
@@ -40,4 +41,13 @@ export const removeItemSchema = z.object({ itemId: z.string().uuid() });
 export const claimSchema = z.object({
   itemId: z.string().uuid(),
   nickname: z.string().trim().min(1, "Add your name first").max(30, "Keep your name under 30 characters"),
+  note: optionalText(140),
+  vibe: z.enum(["funny", "wholesome", "mysterious"]).default("wholesome"),
 });
+
+export const wishlistSettingsSchema = z
+  .object({
+    theme: z.enum(TREE_THEME_IDS).optional(),
+    unwrapAt: z.string().datetime().optional(),
+  })
+  .refine((v) => v.theme !== undefined || v.unwrapAt !== undefined, "Nothing to change");

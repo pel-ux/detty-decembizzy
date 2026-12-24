@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { isOwner } from "@/features/surprise-creator/ownership";
+import { generateSantaMessage } from "@/features/surprise-creator/generator";
 import { getWishlistByPublicId } from "@/features/wishlists/queries";
 import { claimSchema } from "@/features/wishlists/schemas";
 
@@ -33,12 +34,21 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       { status: 400 },
     );
   }
+  const { itemId, nickname, note, vibe } = parsed.data;
+
+  // Santa writes the gift tag from the same templates as the cards.
+  const giftTag = generateSantaMessage({ vibe, recipientName: lookup.wishlist.ownerName });
 
   // Atomic: only succeeds if the item is still unclaimed, so two people can't both win.
   const { data, error } = await createAdminClient()
     .from("wishlist_items")
-    .update({ claimed_by: parsed.data.nickname, claimed_at: new Date().toISOString() })
-    .eq("id", parsed.data.itemId)
+    .update({
+      claimed_by: nickname,
+      claimed_at: new Date().toISOString(),
+      claim_note: note ?? null,
+      gift_tag: giftTag,
+    })
+    .eq("id", itemId)
     .eq("wishlist_id", lookup.wishlist.internalId)
     .is("claimed_by", null)
     .select("id");
